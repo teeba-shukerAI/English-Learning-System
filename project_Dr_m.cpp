@@ -3,489 +3,281 @@
 #include <vector>
 using namespace std;
 
-// ===============================
-// Base Class
-// ===============================
-class LibraryItem {
-protected:
-    int id;
+class Lesson {
+private:
     string title;
-    bool available;
 
 public:
-    LibraryItem(int i, string t) {
-        id = i;
+
+    Lesson(string t) {
         title = t;
-        available = true;
+        cout << "Lesson Constructor Called\n";
     }
+
+
+    virtual ~Lesson() {
+        cout << "Lesson Destructor Called\n";
+    }
+
+
+    string getTitle() {
+        return title;
+    }
+
 
     virtual void display() {
-        cout << "ID: " << id << endl;
-        cout << "Title: " << title << endl;
-        cout << "Available: " << (available ? "Yes" : "No") << endl;
-    }
-
-    int getID() {
-        return id;
-    }
-
-    bool isAvailable() {
-        return available;
-    }
-
-    void borrowItem() {
-        if (available) {
-            available = false;
-            cout << "Item borrowed successfully!" << endl;
-        }
-        else {
-            cout << "Item is not available!" << endl;
-        }
-    }
-
-    void returnItem() {
-        if (!available) {
-            available = true;
-            cout << "Item returned successfully!" << endl;
-        }
-        else {
-            cout << "Item was not borrowed!" << endl;
-        }
-    }
-
-    virtual ~LibraryItem() {
+        cout << "Lesson: " << title << endl;
     }
 };
 
-// ===============================
-// Derived Class: Book
-// ===============================
-class Book : public LibraryItem {
+class Vocabulary : public Lesson {
 private:
-    string author;
+    vector<string> words;
+    vector<string> meanings;
 
 public:
-    Book(int i, string t, string a)
-        : LibraryItem(i, t) {
-        author = a;
+    Vocabulary() : Lesson("Vocabulary") {
+        words = {"Apple", "Book", "School", "Friend"};
+        meanings = {"تفاحة", "كتاب", "مدرسة", "صديق"};
     }
+
 
     void display() override {
-        cout << "\n--- Book ---" << endl;
-        LibraryItem::display();
-        cout << "Author: " << author << endl;
-    }
+        cout << "\n--- Vocabulary Section ---\n";
 
-    ~Book() {
+        for (size_t i = 0; i < words.size(); i++) {
+            cout << words[i] << " = "
+                 << meanings[i] << endl;
+        }
     }
 };
 
-// ===============================
-// Derived Class: Magazine
-// ===============================
-class Magazine : public LibraryItem {
-private:
-    int issueNumber;
+class Grammar : public Lesson {
 
 public:
-    Magazine(int i, string t, int issue)
-        : LibraryItem(i, t) {
-        issueNumber = issue;
-    }
+    Grammar() : Lesson("Grammar") {}
 
     void display() override {
-        cout << "\n--- Magazine ---" << endl;
-        LibraryItem::display();
-        cout << "Issue Number: " << issueNumber << endl;
-    }
+        cout << "\n--- Grammar Section ---\n";
 
-    ~Magazine() {
+        cout << "Present Simple:\n";
+        cout << "She plays tennis.\n";
+
+        cout << "\nPast Simple:\n";
+        cout << "I visited my friend.\n";
+
+        cout << "\nFuture Simple:\n";
+        cout << "I will study tomorrow.\n";
     }
 };
 
-// ===============================
-// Student Class
-// ===============================
-class Student {
+class Dictionary {
 private:
-    int studentID;
-    string name;
-    vector<int> borrowedItems;
+    vector<string> words = {
+        "Hello", "Water", "Sun", "Computer"
+    };
+
+    vector<string> meanings = {
+        "مرحبا", "ماء", "شمس", "حاسوب"
+    };
 
 public:
-    Student(int id, string n) {
-        studentID = id;
-        name = n;
-    }
 
-    int getID() {
-        return studentID;
-    }
+    void searchWord(string word) {
+        for (size_t i = 0; i < words.size(); i++) {
 
-    bool hasBorrowed(int itemID) {
-        for (int i = 0; i < borrowedItems.size(); i++) {
-            if (borrowedItems[i] == itemID) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    void addBorrowedItem(int itemID) {
-        borrowedItems.push_back(itemID);
-    }
-
-    void removeBorrowedItem(int itemID) {
-        for (int i = 0; i < borrowedItems.size(); i++) {
-            if (borrowedItems[i] == itemID) {
-                borrowedItems.erase(borrowedItems.begin() + i);
+            if (words[i] == word) {
+                cout << words[i] << " = "
+                     << meanings[i] << endl;
                 return;
             }
         }
+
+        cout << "Word not found!\n";
     }
 
-    void display() {
-        cout << "\nStudent ID: " << studentID << endl;
-        cout << "Student Name: " << name << endl;
 
-        cout << "Borrowed Items: ";
-        if (borrowedItems.empty()) {
-            cout << "None";
+    void searchWord(int index) {
+
+        if (index >= 0 && index < (int)words.size()) {
+            cout << words[index] << " = "
+                 << meanings[index] << endl;
         }
         else {
-            for (int i = 0; i < borrowedItems.size(); i++) {
-                cout << borrowedItems[i] << " ";
-            }
+            cout << "Invalid index!\n";
         }
-
-        cout << endl;
-    }
-
-    ~Student() {
     }
 };
 
-// ===============================
-// Library Class
-// ===============================
-class Library {
+class Quiz {
 private:
-    vector<LibraryItem*> items;
-    vector<Student*> students;
-    int count;
+    int score;
 
 public:
-    Library() {
-        count = 0;
+
+
+    Quiz() {
+        score = 0;
     }
 
-    // Function Overloading: Find Item
-    LibraryItem* findItem(int id) {
-        for (int i = 0; i < items.size(); i++) {
-            if (items[i]->getID() == id) {
-                return items[i];
-            }
+    void startQuiz() {
+
+        int answer;
+        score = 0;
+
+        cout << "\n--- English Quiz ---\n";
+
+        cout << "\n1. What is Apple?\n";
+        cout << "1. Book\n2. تفاحة\n3. School\n";
+        cin >> answer;
+
+        if (answer == 2) {
+            score++;
+            cout << "Correct!\n";
         }
-        return nullptr;
+        else {
+            cout << "Wrong!\n";
+        }
+
+        cout << "\n2. Choose the correct sentence:\n";
+        cout << "1. She play tennis\n";
+        cout << "2. She plays tennis\n";
+        cout << "3. She playing tennis\n";
+        cin >> answer;
+
+        if (answer == 2) {
+            score++;
+            cout << "Correct!\n";
+        }
+        else {
+            cout << "Wrong!\n";
+        }
+
+        cout << "\n3. What is Book?\n";
+        cout << "1. كتاب\n2. ماء\n3. قلم\n";
+        cin >> answer;
+
+        if (answer == 1) {
+            score++;
+            cout << "Correct!\n";
+        }
+        else {
+            cout << "Wrong!\n";
+        }
+
+        cout << "\nYour Score: "
+             << score << " / 3\n";
     }
 
-    LibraryItem* findItem(string title) {
-        for (int i = 0; i < items.size(); i++) {
-            if (items[i]->getID() == -1) {
-                return items[i];
-            }
-        }
-        return nullptr;
-    }
-
-    // Find Student
-    Student* findStudent(int id) {
-        for (int i = 0; i < students.size(); i++) {
-            if (students[i]->getID() == id) {
-                return students[i];
-            }
-        }
-        return nullptr;
-    }
-
-    // Add Book
-    void addBook(int id, string title, string author) {
-        if (findItem(id) != nullptr) {
-            cout << "This ID already exists!" << endl;
-            return;
-        }
-
-        items.push_back(new Book(id, title, author));
-        count++;
-
-        cout << "Book added successfully!" << endl;
-    }
-
-    // Add Magazine
-    void addMagazine(int id, string title, int issue) {
-        if (findItem(id) != nullptr) {
-            cout << "This ID already exists!" << endl;
-            return;
-        }
-
-        items.push_back(new Magazine(id, title, issue));
-        count++;
-
-        cout << "Magazine added successfully!" << endl;
-    }
-
-    // Display Items
-    void displayItems() {
-        if (count == 0) {
-            cout << "\nThe library is empty." << endl;
-            return;
-        }
-
-        cout << "\n===== Library Items =====" << endl;
-
-        for (int i = 0; i < items.size(); i++) {
-            items[i]->display();
-        }
-
-        cout << "\nTotal Items: " << count << endl;
-    }
-
-    // Register Student
-    void addStudent(int id, string name) {
-        if (findStudent(id) != nullptr) {
-            cout << "Student ID already exists!" << endl;
-            return;
-        }
-
-        students.push_back(new Student(id, name));
-        cout << "Student registered successfully!" << endl;
-    }
-
-    // Display Students
-    void displayStudents() {
-        if (students.empty()) {
-            cout << "\nNo students registered." << endl;
-            return;
-        }
-
-        cout << "\n===== Student Records =====" << endl;
-
-        for (int i = 0; i < students.size(); i++) {
-            students[i]->display();
-        }
-    }
-
-    // Borrow Item
-    void borrowBook(int studentID, int itemID) {
-        Student* student = findStudent(studentID);
-        LibraryItem* item = findItem(itemID);
-
-        if (student == nullptr) {
-            cout << "Student not found!" << endl;
-            return;
-        }
-
-        if (item == nullptr) {
-            cout << "Item not found!" << endl;
-            return;
-        }
-
-        if (!item->isAvailable()) {
-            cout << "Item is not available!" << endl;
-            return;
-        }
-
-        item->borrowItem();
-        student->addBorrowedItem(itemID);
-    }
-
-    // Return Item
-    void returnBook(int studentID, int itemID) {
-        Student* student = findStudent(studentID);
-        LibraryItem* item = findItem(itemID);
-
-        if (student == nullptr) {
-            cout << "Student not found!" << endl;
-            return;
-        }
-
-        if (item == nullptr) {
-            cout << "Item not found!" << endl;
-            return;
-        }
-
-        if (!student->hasBorrowed(itemID)) {
-            cout << "This student did not borrow this item!" << endl;
-            return;
-        }
-
-        item->returnItem();
-        student->removeBorrowedItem(itemID);
-    }
-
-    // Destructor
-    ~Library() {
-        for (int i = 0; i < items.size(); i++) {
-            delete items[i];
-        }
-
-        for (int i = 0; i < students.size(); i++) {
-            delete students[i];
-        }
+    int getScore() {
+        return score;
     }
 };
 
-// ===============================
-// Main Function
-// ===============================
+class User {
+private:
+    string name;
+    int completedLessons;
+
+public:
+
+
+    User(string n) {
+        name = n;
+        completedLessons = 0;
+    }
+
+    void completeLesson() {
+        completedLessons++;
+    }
+
+    void displayProgress() {
+        cout << "\n--- Learning Progress ---\n";
+        cout << "Student: " << name << endl;
+        cout << "Completed Lessons: "
+             << completedLessons << endl;
+    }
+};
+
 int main() {
-    Library library;
+
+    string name;
     int choice;
 
+    cout << "=============================\n";
+    cout << "   ENGLISH LEARNING SYSTEM\n";
+    cout << "=============================\n";
+
+    cout << "Enter your name: ";
+    getline(cin, name);
+
+    User user(name);
+    Vocabulary vocabulary;
+    Grammar grammar;
+    Dictionary dictionary;
+    Quiz quiz;
+
     do {
-        cout << "\n===================================" << endl;
-        cout << " University Library Management System" << endl;
-        cout << "===================================" << endl;
 
-        cout << "1. Manage Books" << endl;
-        cout << "2. Manage Students" << endl;
-        cout << "3. Exit" << endl;
+        cout << "\n========== MAIN MENU ==========\n";
 
-        cout << "Enter your choice: ";
+        cout << "1. Vocabulary\n";
+        cout << "2. Grammar\n";
+        cout << "3. Dictionary\n";
+        cout << "4. Take Quiz\n";
+        cout << "5. My Progress\n";
+        cout << "0. Exit\n";
 
-        if (!(cin >> choice)) {
-            cout << "Invalid input! Enter a number." << endl;
-            cin.clear();
-            cin.ignore(10000, '\n');
-            continue;
-        }
+        cout << "Choose: ";
+        cin >> choice;
 
         switch (choice) {
 
-        // Manage Books
         case 1: {
-            int option;
+            Lesson* lesson = &vocabulary;
+            lesson->display();
 
-            cout << "\n===== Manage Books =====" << endl;
-            cout << "1. Add Book" << endl;
-            cout << "2. Add Magazine" << endl;
-            cout << "3. Display Items" << endl;
-            cout << "4. Borrow Book" << endl;
-            cout << "5. Return Book" << endl;
-            cout << "Enter option: ";
-
-            cin >> option;
-
-            if (option == 1) {
-                int id;
-                string title, author;
-
-                cout << "Enter Book ID: ";
-                cin >> id;
-
-                cin.ignore(10000, '\n');
-
-                cout << "Enter Book Title: ";
-                getline(cin, title);
-
-                cout << "Enter Author: ";
-                getline(cin, author);
-
-                library.addBook(id, title, author);
-            }
-            else if (option == 2) {
-                int id, issue;
-                string title;
-
-                cout << "Enter Magazine ID: ";
-                cin >> id;
-
-                cin.ignore(10000, '\n');
-
-                cout << "Enter Magazine Title: ";
-                getline(cin, title);
-
-                cout << "Enter Issue Number: ";
-                cin >> issue;
-
-                library.addMagazine(id, title, issue);
-            }
-            else if (option == 3) {
-                library.displayItems();
-            }
-            else if (option == 4) {
-                int studentID, itemID;
-
-                cout << "Enter Student ID: ";
-                cin >> studentID;
-
-                cout << "Enter Book ID: ";
-                cin >> itemID;
-
-                library.borrowBook(studentID, itemID);
-            }
-            else if (option == 5) {
-                int studentID, itemID;
-
-                cout << "Enter Student ID: ";
-                cin >> studentID;
-
-                cout << "Enter Book ID: ";
-                cin >> itemID;
-
-                library.returnBook(studentID, itemID);
-            }
-            else {
-                cout << "Invalid option!" << endl;
-            }
-
+            user.completeLesson();
             break;
         }
 
-        // Manage Students
         case 2: {
-            int option;
+            Lesson* lesson = &grammar;
+            lesson->display();
 
-            cout << "\n===== Manage Students =====" << endl;
-            cout << "1. Register Student" << endl;
-            cout << "2. Display Students" << endl;
-            cout << "Enter option: ";
-
-            cin >> option;
-
-            if (option == 1) {
-                int id;
-                string name;
-
-                cout << "Enter Student ID: ";
-                cin >> id;
-
-                cin.ignore(10000, '\n');
-
-                cout << "Enter Student Name: ";
-                getline(cin, name);
-
-                library.addStudent(id, name);
-            }
-            else if (option == 2) {
-                library.displayStudents();
-            }
-            else {
-                cout << "Invalid option!" << endl;
-            }
-
+            user.completeLesson();
             break;
         }
 
-        case 3:
-            cout << "\nThank you for using the Library System!" << endl;
+        case 3: {
+            string word;
+
+            cout << "Enter English word: ";
+            cin >> word;
+
+            dictionary.searchWord(word);
+            break;
+        }
+
+        case 4:
+            quiz.startQuiz();
+            break;
+
+        case 5:
+            user.displayProgress();
+            cout << "Quiz Score: "
+                 << quiz.getScore() << " / 3\n";
+            break;
+
+        case 0:
+            cout << "\nThank you for using our program!\n";
             break;
 
         default:
-            cout << "Invalid choice! Try again." << endl;
+            cout << "Invalid Choice!\n";
         }
 
-    } while (choice != 3);
+    } while (choice != 0);
 
     return 0;
 }
